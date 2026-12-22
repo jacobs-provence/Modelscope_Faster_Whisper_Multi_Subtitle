@@ -304,7 +304,7 @@ def make_tran(srt_path):
 # 翻译字幕 deepl
 def make_tran_deep(srt_path,_s,_t):
 
-    
+    os.makedirs(f"{ROOT_DIR}/output", exist_ok=True)
 
     with open(srt_path, 'r',encoding="utf-8") as file:
         gweight_data = file.read()
@@ -351,6 +351,8 @@ def make_tran_deep(srt_path,_s,_t):
     return content,content_2,f"{ROOT_DIR}/output/t_sin_{_t}.srt"
 # 翻译字幕 英译中 qwen2
 def make_tran_qwen2(model_name,srt_path,lang):
+
+    os.makedirs(f"{ROOT_DIR}/output", exist_ok=True)
 
     with open(srt_path, 'r',encoding="utf-8") as file:
         gweight_data = file.read()
@@ -726,34 +728,33 @@ def make_srt(file_path,model_name="small"):
     # model = WhisperModel(model_size, device="cuda", compute_type="int8_float16")
 
 
+    whisper_kwargs = {}
     if model_name != "faster-whisper-large-v3-turbo-ct2":
-        
-        if device == "cuda":
-            try:
-                model = WhisperModel(model_name, device="cuda", compute_type="float16",download_root="./model_from_whisper",local_files_only=False)
-            except Exception as e:
-                model = WhisperModel(model_name, device="cuda", compute_type="int8_float16",download_root="./model_from_whisper",local_files_only=False)
-        else:
-            model = WhisperModel(model_name, device="cpu", compute_type="int8",download_root="./model_from_whisper",local_files_only=False)
+        whisper_kwargs = {"download_root": "./model_from_whisper", "local_files_only": False}
     else:
-
         model_name = f"{ROOT_DIR}/faster-whisper-large-v3-turbo-ct2"
         print(model_name)
-        
-        if device == "cuda":
-            try:
-                model = WhisperModel(model_name, device="cuda", compute_type="float16")
-            except Exception as e:
-                model = WhisperModel(model_name, device="cuda", compute_type="int8_float16")
-        else:
-            model = WhisperModel(model_name, device="cpu", compute_type="int8")
 
+    if device == "cuda":
+        candidates = [("cuda", "float16"), ("cuda", "int8_float16"), ("cuda", "int8"), ("cuda", "float32"), ("cpu", "int8")]
+    else:
+        candidates = [("cpu", "int8")]
 
-        
+    model = None
+    last_err = None
+    for target_device, compute_type in candidates:
+        try:
+            model = WhisperModel(model_name, device=target_device, compute_type=compute_type, **whisper_kwargs)
+            break
+        except (ValueError, RuntimeError) as e:
+            last_err = e
+    if model is None:
+        raise last_err
 
     segments, info = model.transcribe(file_path, beam_size=5,vad_filter=True,vad_parameters=dict(min_silence_duration_ms=500))
 
     print("Detected language '%s' with probability %f" % (info.language, info.language_probability))
+    os.makedirs(f"{ROOT_DIR}/output", exist_ok=True)
     count = 0
     with open(f'{ROOT_DIR}/output/video.srt', 'w',encoding="utf-8") as f:  # Open file for writing
         for segment in segments:
