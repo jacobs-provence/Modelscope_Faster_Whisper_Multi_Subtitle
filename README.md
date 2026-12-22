@@ -13,6 +13,7 @@
 
 ------
 
+> 如暂不在本地配置 Conda、CUDA 版 PyTorch、FFmpeg 与模型目录，可直接[在线运行双语字幕生成器（支持中英、英中、日中、韩中双语字幕）](https://socialistic.ai/zh/skill/modelscope-faster-whisper-multi-subtitle-64b76f?utm_source=github&utm_medium=readme&utm_campaign=20261209-audio-transcription&utm_content=hyperlink)；需要整目录批处理、本地 Ollama 或配音合成请按下方步骤离线部署。
 
 ### Quick Install with Conda
 
