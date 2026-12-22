@@ -141,6 +141,7 @@ def do_srt_two_single(video_path):
 
 def save_srt(text):
 
+    os.makedirs(f'{ROOT_DIR}/output', exist_ok=True)
     with open(rf'{ROOT_DIR}/output/video.srt','w',encoding='utf-8') as f:
         f.write(text + "\n")
 
@@ -149,6 +150,7 @@ def save_srt(text):
 
 def save_two(text,text_2):
 
+    os.makedirs(f'{ROOT_DIR}/output', exist_ok=True)
     with open(rf'{ROOT_DIR}/output/two.srt','w',encoding='utf-8') as f:
         f.write(text + "\n")
 
